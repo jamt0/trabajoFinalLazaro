@@ -16,19 +16,20 @@ app.get('/health', (_req, res) => {
 });
 
 // ── Rutas proxy a los microservicios
-const services = {
-  '/api/auth':     process.env.AUTH_SERVICE_URL     || 'http://localhost:3001',
-  '/api/products': process.env.PRODUCTS_SERVICE_URL || 'http://localhost:3002',
-  '/api/orders':   process.env.ORDERS_SERVICE_URL   || 'http://localhost:3003',
-  '/api/payments': process.env.PAYMENTS_SERVICE_URL || 'http://localhost:3004',
-};
+const services = [
+  { path: '/api/auth',     target: process.env.AUTH_SERVICE_URL     || 'http://localhost:3001' },
+  { path: '/api/products', target: process.env.PRODUCTS_SERVICE_URL || 'http://localhost:3002' },
+  { path: '/api/orders',   target: process.env.ORDERS_SERVICE_URL   || 'http://localhost:3003' },
+  { path: '/api/payments', target: process.env.PAYMENTS_SERVICE_URL || 'http://localhost:3004' },
+];
 
-for (const [path, target] of Object.entries(services)) {
+for (const { path, target } of services) {
   app.use(
     path,
     createProxyMiddleware({
       target,
       changeOrigin: true,
+      pathRewrite: (reqPath) => path + reqPath,
     })
   );
 }
@@ -47,7 +48,7 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`API Gateway corriendo en el puerto ${PORT}`);
   console.log('Rutas configuradas:');
-  for (const [path, target] of Object.entries(services)) {
+  for (const { path, target } of services) {
     console.log(`  ${path} -> ${target}`);
   }
 });

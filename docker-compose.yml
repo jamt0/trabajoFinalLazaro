@@ -4,7 +4,7 @@ services:
     build: ./backend/database
     container_name: quickbite-postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: quickbite
       POSTGRES_PASSWORD: quickbite123
