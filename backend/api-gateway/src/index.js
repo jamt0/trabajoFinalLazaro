@@ -24,7 +24,6 @@ morgan.token('body', (req) => {
 });
 
 app.use(cors());
-app.use(express.json());
 app.use(morgan(':date[iso] :method :url :status :response-time ms :body'));
 
 // ── Health check del gateway

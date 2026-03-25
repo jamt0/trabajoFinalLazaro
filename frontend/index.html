@@ -200,9 +200,7 @@
 
 <script>
 // ── CONFIG ──
-const API = window.location.hostname === 'localhost'
-  ? 'http://localhost:3000'
-  : '';
+const API = '';
 
 let authToken = localStorage.getItem('qb_token') || null;
 let currentUser = JSON.parse(localStorage.getItem('qb_user') || 'null');
@@ -235,6 +233,12 @@ async function handleAuth() {
 
   if (!email || !password) { showToast('Completa todos los campos'); return; }
 
+  const btn = document.querySelector('.submit-btn');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Cargando...';
+  btn.style.opacity = '0.7';
+
   try {
     let data;
     if (isLogin) {
@@ -244,7 +248,7 @@ async function handleAuth() {
     } else {
       const name = document.getElementById('name-input').value;
       const role = document.getElementById('role-select').value;
-      if (!name) { showToast('Ingresa tu nombre'); return; }
+      if (!name) { showToast('Ingresa tu nombre'); btn.disabled = false; btn.textContent = originalText; btn.style.opacity = '1'; return; }
       data = await api('/api/auth/register', {
         method: 'POST', body: JSON.stringify({ name, email, password, role })
       });
@@ -263,9 +267,13 @@ async function handleAuth() {
       if (currentUser.role === 'admin') document.getElementById('admin-link').style.display = '';
       goTo(currentUser.role === 'admin' ? 'admin' : 'menu');
       showToast('Bienvenido, ' + currentUser.name + '! Rol: ' + currentUser.role);
+      btn.disabled = false; btn.textContent = originalText; btn.style.opacity = '1';
     }, 900);
   } catch (err) {
     showToast('Error: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = originalText;
+    btn.style.opacity = '1';
   }
 }
 
